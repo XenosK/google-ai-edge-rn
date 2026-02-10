@@ -1,37 +1,53 @@
-import { BlurView } from 'expo-blur';
 import { Tabs } from 'expo-router';
 import React from 'react';
 import { Platform, StyleSheet } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CustomTabButton } from '@/components/custom-tab-button';
 import { IconSymbol } from '@/components/ui/icon-symbol';
 import { useColorScheme } from '@/hooks/use-color-scheme';
 
+const TAB_BAR_CONTENT_HEIGHT = 56;
+const TAB_BAR_VERTICAL_PADDING = 8;
+
 export default function TabLayout() {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
+  const insets = useSafeAreaInsets();
+
+  // 底部安全区：刘海屏/横条至少留出空间，避免 tab 被遮挡
+  const bottomInset = Math.max(insets.bottom, 10);
+  const tabBarHeight =
+    TAB_BAR_CONTENT_HEIGHT + TAB_BAR_VERTICAL_PADDING * 2 + bottomInset;
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: '#1a1a1a', // 选中状态深色
-        tabBarInactiveTintColor: '#666666', // 未选中状态深灰色
+        sceneContainerStyle: {
+          backgroundColor: isDark ? '#050506' : '#f5f5f5',
+        },
+        tabBarActiveTintColor: isDark ? '#ffffff' : '#111111',
+        tabBarInactiveTintColor: isDark ? '#9BA1A6' : '#687076',
         headerShown: false,
-        tabBarShowLabel: true, // 显示标签
+        tabBarShowLabel: true,
         tabBarButton: CustomTabButton,
         tabBarStyle: {
           position: 'absolute',
-          backgroundColor: 'transparent',
+          backgroundColor: isDark ? 'rgba(22,22,24,0.9)' : 'rgba(255,255,255,0.9)',
           borderTopWidth: 0,
+          borderWidth: StyleSheet.hairlineWidth,
+          borderColor: isDark ? '#333333' : 'rgba(15,23,42,0.08)',
           elevation: 0,
-          height: 70,
-          paddingBottom: Platform.OS === 'ios' ? 20 : 10,
-          paddingTop: 10,
-          paddingHorizontal: 20,
-          marginBottom: 20,
+          height: tabBarHeight,
+          paddingBottom: bottomInset,
+          paddingTop: TAB_BAR_VERTICAL_PADDING,
+          paddingHorizontal: 16,
           marginHorizontal: 16,
+          marginBottom: 0,
           borderRadius: 25,
-          // 使用半透明背景
+          left: 16,
+          right: 16,
+          bottom: 0,
           ...Platform.select({
             ios: {
               shadowColor: '#000',
@@ -42,22 +58,8 @@ export default function TabLayout() {
             android: {
               elevation: 8,
             },
-          }
-        ),
+          }),
         },
-        tabBarBackground: () => (
-          <BlurView
-            intensity={80}
-            tint={isDark ? 'dark' : 'light'}
-            style={[
-              StyleSheet.absoluteFillObject,
-              {
-                borderRadius: 25,
-                overflow: 'hidden',
-              },
-            ]}
-          />
-        ),
         tabBarLabelStyle: {
           fontSize: 12,
           fontWeight: '500',

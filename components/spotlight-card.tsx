@@ -129,14 +129,21 @@ export function SpotlightCard({
             {
               width: spotlightSize,
               height: spotlightSize,
-              left: xPosition.interpolate({
-                inputRange: [0, 1],
-                outputRange: [0, cardSize.width - spotlightSize],
-              }),
-              top: yPosition.interpolate({
-                inputRange: [0, 1],
-                outputRange: [0, cardSize.height - spotlightSize],
-              }),
+              // 使用 transform 代替 left/top，兼容 useNativeDriver
+              transform: [
+                {
+                  translateX: xPosition.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0, cardSize.width - spotlightSize],
+                  }),
+                },
+                {
+                  translateY: yPosition.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [0, cardSize.height - spotlightSize],
+                  }),
+                },
+              ],
               opacity: opacity,
             },
           ]}>
