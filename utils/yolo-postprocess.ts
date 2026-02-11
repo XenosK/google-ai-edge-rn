@@ -1,17 +1,7 @@
-import { COCO_CLASS_NAMES } from './coco-classes';
+import { getClassName } from '@/constants/coco-classes';
+import type { Detection } from '@/types/detection';
 
-/**
- * 检测结果接口
- */
-export interface Detection {
-  x1: number;
-  y1: number;
-  x2: number;
-  y2: number;
-  confidence: number;
-  classId: number;
-  className: string;
-}
+// Detection 类型已移至 @/types/detection
 
 /**
  * 计算两个边界框的 IoU (Intersection over Union)
@@ -232,12 +222,9 @@ export function postprocess(
   const filteredDetections = nms(detections);
 
   // 转换为 Detection 格式
-  return filteredDetections.map((det) => ({
+  return filteredDetections.map((det): Detection => ({
     ...det,
-    className:
-      det.classId < COCO_CLASS_NAMES.length
-        ? COCO_CLASS_NAMES[det.classId]
-        : `Class ${det.classId}`,
+    className: getClassName(det.classId),
   }));
 }
 
